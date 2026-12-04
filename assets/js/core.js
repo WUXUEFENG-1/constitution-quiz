@@ -450,6 +450,24 @@
       return `${d.getFullYear()}-${API.pad(d.getMonth() + 1)}-${API.pad(d.getDate())} ${API.pad(d.getHours())}:${API.pad(d.getMinutes())}`;
     },
 
+    /* 证书正文日期：2026 年 12 月 7 日 */
+    cnDay(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return "";
+      return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
+    },
+
+    /* 证书落款日期：二〇二六年十二月 */
+    cnYM(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return "";
+      const DIG = "〇一二三四五六七八九";
+      const y = String(d.getFullYear()).split("").map((x) => DIG[+x]).join("");
+      const m = d.getMonth() + 1;
+      const mm = m < 11 ? DIG[m] : (m === 11 ? "十一" : "十二");
+      return `${y}年${mm}月`;
+    },
+
     toLocalInput(iso) {
       if (!iso) return "";
       const d = new Date(iso);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>管理后台</title>
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="stylesheet" href="assets/css/style.css?v=20261118">
+<link rel="stylesheet" href="assets/css/style.css?v=20261204">
 <link rel="stylesheet" href="assets/css/admin-tables.css">
 </head>
 <body class="admin-page admin-loading">
@@ -269,10 +269,9 @@
     <div class="card">
       <div class="card-title">证书模板配置</div>
       <div class="grid-2">
-        <div class="field"><label>证书标题</label><input type="text" id="certTitle"></div>
         <div class="field"><label>落款单位</label><input type="text" id="certOrg"></div>
+        <div class="field"><label>落款社团</label><input type="text" id="certFoot" placeholder="学生青年成长社"></div>
       </div>
-      <div class="field"><label>页脚文字</label><input type="text" id="certFoot"></div>
       <div class="field">
         <label>证书背景 / 模板图（可选）</label>
         <input type="file" id="certImg" accept="image/*">
@@ -283,12 +282,13 @@
         <label>实时预览（示例姓名：张三）</label>
         <div class="cert-box" id="certPreview" style="max-width:560px;margin:0;background-size:cover;background-position:center;">
           <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-          <div class="cert-title" id="pvTitle">参赛证书</div>
           <div class="cert-name">张 三</div>
-          <div class="cert-name-line"></div>
           <div class="cert-line" id="pvLine"></div>
-          <div class="cert-sign"><span id="pvOrg"></span><span id="pvDate"></span></div>
-          <span id="pvFoot" hidden></span>
+          <div class="cert-sign">
+            <span id="pvOrg"></span>
+            <span id="pvFoot"></span>
+            <span id="pvDate"></span>
+          </div>
         </div>
       </div>
     </div>
@@ -380,7 +380,7 @@
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="assets/js/config.js?v=20261118"></script>
-<script src="assets/js/core.js?v=20261127"></script>
+<script src="assets/js/core.js?v=20261204"></script>
 <script src="assets/js/admin.js"></script>
 <script src="assets/js/admin-overview.js"></script>
 <script src="assets/js/admin-users.js?v=20261127"></script>
@@ -394,7 +394,7 @@
 <script src="assets/js/class-roster.js?v=20261122"></script>
 <script src="assets/js/admin-class-rank.js?v=20261124"></script>
 <script src="assets/js/admin-practice.js?v=20261127"></script>
-<script src="assets/js/admin-certs.js"></script>
+<script src="assets/js/admin-certs.js?v=20261204"></script>
 <script src="assets/js/admin-news.js"></script>
 <script src="assets/js/admin-settings.js?v=20261122c"></script>
 </body>

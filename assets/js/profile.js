@@ -142,9 +142,8 @@
       .order("issued_at", { ascending: false });
     const certs = data || [];
     const tpl = API.getSetting("cert_template", {}) || {};
-    const title = tpl.title || "参赛证书";
     const org = tpl.org || API.cfg.ORG_NAME;
-    const foot = tpl.footer || "";
+    const club = tpl.footer || "学生青年成长社";
     const img = tpl.image || "";
 
     if (!certs.length) {
@@ -153,23 +152,19 @@
     }
 
     box.innerHTML = certs.map((c) => {
-      const d = new Date(c.issued_at);
-      const cn = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日`;
       const comp = (c.competitions && c.competitions.title) || API.cfg.EVENT_NAME;
-      const line = `兹证明你于 ${cn} 参加${API.cfg.ORG_NAME}${comp}。`;
+      const line = `兹证明你于 ${API.cnDay(c.issued_at)} 参与了由我社团承办的${org}${comp}。`;
       const bg = img
         ? `background-image:url(${img});background-size:cover;background-position:center;color:#fff;`
         : "";
       return `<div class="cert-box" style="max-width:680px;margin:0 0 20px;${bg}">
         <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
-        <div class="cert-title">${API.escapeHtml(title)}</div>
         <div class="cert-name">${API.escapeHtml(profile.full_name || "选手")}</div>
-        <div class="cert-name-line"></div>
         <div class="cert-line">${API.escapeHtml(line)}</div>
-        <div class="cert-sign"><span>${API.escapeHtml(org)}</span><span>${cn}</span></div>
-        <div class="cert-foot">
-          <span>${API.escapeHtml(foot)}</span>
-          <span class="mono">编号：${API.escapeHtml(c.serial_no || "")}</span>
+        <div class="cert-sign">
+          <span>${API.escapeHtml(org)}</span>
+          <span>${API.escapeHtml(club)}</span>
+          <span>${API.escapeHtml(API.cnYM(c.issued_at))}</span>
         </div>
       </div>`;
     }).join("");

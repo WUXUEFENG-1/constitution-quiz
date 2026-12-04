@@ -16,7 +16,7 @@
     document.getElementById("certIssueBtn").onclick = batchIssue;
     document.getElementById("certRefresh").onclick = load;
     document.getElementById("certImg").onchange = onPickImg;
-    ["certTitle", "certOrg", "certFoot"].forEach((id) => {
+    ["certOrg", "certFoot"].forEach((id) => {
       document.getElementById(id).oninput = updatePreview;
     });
     updatePreview();
@@ -26,7 +26,6 @@
   async function loadTemplate() {
     const tpl = API.getSetting("cert_template", {});
     certImage = tpl.image || "";
-    document.getElementById("certTitle").value = tpl.title || "参赛证书";
     document.getElementById("certOrg").value = tpl.org || API.cfg.ORG_NAME;
     document.getElementById("certFoot").value = tpl.footer || "";
     const prev = document.getElementById("certImgPreview");
@@ -34,16 +33,13 @@
   }
 
   function updatePreview() {
-    const title = document.getElementById("certTitle").value.trim() || "参赛证书";
-    const org = document.getElementById("certOrg").value.trim();
-    const foot = document.getElementById("certFoot").value.trim();
+    const org = document.getElementById("certOrg").value.trim() || API.cfg.ORG_NAME;
+    const foot = document.getElementById("certFoot").value.trim() || "学生青年成长社";
     const now = new Date();
-    const cnDate = `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日`;
-    document.getElementById("pvTitle").textContent = title;
     document.getElementById("pvOrg").textContent = org;
     document.getElementById("pvFoot").textContent = foot;
-    document.getElementById("pvLine").textContent = `兹证明你于 ${cnDate} 参加${API.cfg.ORG_NAME}${API.cfg.EVENT_NAME}。`;
-    document.getElementById("pvDate").textContent = cnDate;
+    document.getElementById("pvLine").textContent = `兹证明你于 ${API.cnDay(now)} 参与了由我社团承办的${org}${API.cfg.EVENT_NAME}。`;
+    document.getElementById("pvDate").textContent = API.cnYM(now);
     const box = document.getElementById("certPreview");
     if (certImage) {
       box.style.backgroundImage = `url(${certImage})`;
@@ -79,7 +75,6 @@
 
   async function saveTemplate() {
     const tpl = {
-      title: document.getElementById("certTitle").value.trim(),
       org: document.getElementById("certOrg").value.trim(),
       footer: document.getElementById("certFoot").value.trim(),
       image: certImage
