@@ -19,7 +19,7 @@
     return m ? t.slice(0, m.index) : t;
   }
 
-  function deptOf(d) { return String(d || "").trim() || "未填写"; }
+  function deptOf(d) { return API.normalizeDept(d); }
 
   function uniq(arr) { return [...new Set(arr.filter(Boolean))].sort(); }
 
@@ -36,7 +36,8 @@
     const major = document.getElementById("userMajor").value;
     const byDept = all.filter((u) => !dept || deptOf(u.department) === dept);
     const byMajor = byDept.filter((u) => !major || majorOf(u.class_name) === major);
-    optionsFor("userDept", "全部二级学院", uniq(all.map((u) => deptOf(u.department))));
+    const stdDepts = (API.cfg.DEPARTMENTS || []).slice();
+    optionsFor("userDept", "全部二级学院", stdDepts);
     optionsFor("userMajor", "全部专业", uniq(byDept.map((u) => majorOf(u.class_name))));
     optionsFor("userClass", "全部班级", uniq(byMajor.map((u) => String(u.class_name || "").trim())));
   }
@@ -79,7 +80,7 @@
       <tr>
         <td>${API.escapeHtml(u.full_name || "—")}</td>
         <td class="mono">${API.escapeHtml(u.student_no || "—")}</td>
-        <td>${API.escapeHtml(u.department || "—")}</td>
+        <td>${API.escapeHtml(deptOf(u.department) || "—")}</td>
         <td>${API.escapeHtml(u.class_name || "—")}</td>
         <td><span class="role-chip">${API.roleLabel(u.role)}</span></td>
         <td><span class="status-dot ${u.status === "banned" ? "off" : "on"}"></span>${u.status === "banned" ? "已封禁" : "正常"}</td>

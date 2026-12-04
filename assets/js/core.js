@@ -441,6 +441,19 @@
       return `<option value="">请选择学院</option>` + opts.join("");
     },
 
+    /* 按关键词把“系/经济学/组委会”等原始写法归一到标准二级学院；无法识别则返回原写法 */
+    normalizeDept(name) {
+      const d = String(name || "").trim();
+      if (!d) return "";
+      if (/应用经济|经济/.test(d)) return "应用经济学院";
+      if (/数控/.test(d)) return "数控加工学院";
+      if (/电气/.test(d)) return "电气工程学院";
+      if (/汽车/.test(d)) return "汽车工程学院";
+      if (/机械|机器人/.test(d)) return "机械工程学院";
+      if (/现代服务|服务/.test(d)) return "现代服务学院";
+      return d;
+    },
+
     pad(n) { return String(n).padStart(2, "0"); },
 
     fmtTime(iso) {
