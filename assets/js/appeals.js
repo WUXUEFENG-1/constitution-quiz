@@ -97,9 +97,23 @@
         <div class="t">${a.kind === "score" ? "分数异议" : "题目异议"} <span class="badge ${c}">${t}</span></div>
         <div class="meta">${comp ? API.escapeHtml(comp) + " · " : ""}${API.fmtTime(a.created_at)}</div>
         <div class="body">${API.escapeHtml(a.content)}</div>
-        ${a.screenshot ? `<img class="appeal-thumb" src="${a.screenshot}" alt="申诉截图">` : ""}
+        ${a.screenshot ? `<img class="appeal-thumb" src="${a.screenshot}" alt="申诉截图" style="cursor:zoom-in" data-shot>` : ""}
         ${a.reply ? `<div class="body" style="color:var(--navy-700)">组委会回复：${API.escapeHtml(a.reply)}</div>` : ""}
       </div>`;
     }).join("");
+    box.querySelectorAll("[data-shot]").forEach((im) => im.onclick = () => openLightbox(im.src));
+  }
+
+  function openLightbox(src) {
+    let mask = document.getElementById("imgLightbox");
+    if (!mask) {
+      mask = document.createElement("div");
+      mask.id = "imgLightbox";
+      mask.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out";
+      mask.onclick = () => { mask.hidden = true; };
+      document.body.appendChild(mask);
+    }
+    mask.innerHTML = `<img src="${src}" style="max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.4)">`;
+    mask.hidden = false;
   }
 })();
