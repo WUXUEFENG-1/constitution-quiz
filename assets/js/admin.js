@@ -10,7 +10,7 @@
 
   /* 侧边栏别名 → 实际面板/钩子 */
   const ALIAS = { roles: "users" };
-  const PANELS = ["overview", "users", "questions", "competitions", "papers", "monitor", "cheat", "scores", "rank", "classrank", "practice", "appeals", "certs", "news", "logs", "settings", "profile"];
+  const PANELS = ["overview", "users", "questions", "competitions", "papers", "monitor", "cheat", "scores", "rank", "classrank", "practice", "appeals", "certs", "news", "settings", "profile"];
 
   const Admin = {
     profile: null,
