@@ -7,7 +7,10 @@
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!API.sb) { API.toast("系统尚未配置数据库", "error"); return; }
+    if (!API.sb) {
+      API.toast(API.configured ? "数据库组件未加载，请刷新页面重试" : "系统尚未配置数据库", "error");
+      return;
+    }
 
     const fullName = document.getElementById("fullName").value.trim();
     const studentNo = document.getElementById("studentNo").value.trim();

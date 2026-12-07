@@ -12,7 +12,8 @@
     !/YOUR-/.test(cfg.SUPABASE_ANON_KEY);
 
   let sb = null;
-  if (configured && global.supabase && global.supabase.createClient) {
+  const libReady = !!(global.supabase && global.supabase.createClient);
+  if (configured && libReady) {
     sb = global.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
     });
@@ -28,6 +29,7 @@
   const API = {
     cfg,
     configured,
+    libReady,
     sb,
     ROLE_LABELS,
     STAFF_ROLES,
