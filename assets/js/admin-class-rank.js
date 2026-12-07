@@ -108,12 +108,12 @@
 
     rosterDb = await loadRoster();
 
-    const [profRes, attRes] = await Promise.all([
-      API.sb.from("profiles").select("id,full_name,student_no,department,class_name,role,status"),
-      API.sb.from("attempts").select("user_id,score,total_score,status,duration_seconds,submitted_at")
+    const [profRows, attRows] = await Promise.all([
+      API.allRows("profiles", "id,full_name,student_no,department,class_name,role,status"),
+      API.allRows("attempts", "user_id,score,total_score,status,duration_seconds,submitted_at")
     ]);
-    const regs = (profRes.data || []).filter((p) => p.role === "contestant" && p.status !== "banned");
-    const atts = attRes.data || [];
+    const regs = profRows.filter((p) => p.role === "contestant" && p.status !== "banned");
+    const atts = attRows;
 
     // 一人一份最佳成绩（分高者优先，同分取最新交卷）
     const best = new Map();

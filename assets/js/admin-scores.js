@@ -5,10 +5,7 @@
   Admin.register("scores", { load });
 
   async function load() {
-    const { data } = await API.sb.from("attempts")
-      .select("*")
-      .order("score", { ascending: false, nullsFirst: false });
-    all = data || [];
+    all = await API.allRows("attempts", "*", { order: { column: "score", opts: { ascending: false, nullsFirst: false } } });
     const pMap = await API.profileMap(all.map((a) => a.user_id));
     all.forEach((a) => { a.profiles = pMap[a.user_id] || {}; });
     document.getElementById("scoreRefresh").onclick = load;

@@ -6,10 +6,7 @@
   Admin.register("appeals", { load });
 
   async function load() {
-    const { data } = await API.sb.from("appeals")
-      .select("*")
-      .order("created_at", { ascending: false });
-    all = data || [];
+    all = await API.allRows("appeals", "*", { order: { column: "created_at", opts: { ascending: false } } });
     const pMap = await API.profileMap(all.map((a) => a.user_id));
     all.forEach((a) => { a.profiles = pMap[a.user_id] || {}; });
     document.getElementById("appealCount").textContent = `共 ${all.length} 条，待处理 ${all.filter((a) => a.status === "pending").length} 条`;

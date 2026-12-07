@@ -3,20 +3,20 @@
   Admin.register("overview", { load });
 
   async function load() {
-    const [profRes, profCountRes, attRes, qRes] = await Promise.all([
-      API.sb.from("profiles").select("full_name,student_no,department,class_name,role,status"),
+    const [profRows, totalCountRes, attRows, qRes] = await Promise.all([
+      API.allRows("profiles", "full_name,student_no,department,class_name,role,status"),
       API.sb.from("profiles").select("id", { count: "exact", head: true }),
-      API.sb.from("attempts").select("score,total_score,correct_count,question_count,status,detail,user_id"),
+      API.allRows("attempts", "score,total_score,correct_count,question_count,status,detail,user_id"),
       API.sb.from("questions").select("id,qtype,content,is_active")
     ]);
     // 与“选手管理”同一口径：统计全部账号（含后台人员），不再按角色/状态过滤
-    const regs = profRes.data || [];
-    const totalCount = profCountRes.count ?? regs.length;
-    const atts = (attRes.data || []).filter((a) => a.status === "submitted");
+    const regs = profRows;
+    const totalCount = totalCountRes.count ?? regs.length;
+    const atts = attRows.filter((a) => a.status === "submitted");
     const qs = qRes.data || [];
 
     const submittedIds = new Set(atts.map((a) => a.user_id));
-    const online = (attRes.data || []).filter((a) => a.status === "in_progress").length;
+    const online = attRows.filter((a) => a.status === "in_progress").length;
     const submittedCount = submittedIds.size;
     const avg = atts.length ? (atts.reduce((s, a) => s + Number(a.score || 0), 0) / atts.length).toFixed(1) : "0";
     const totalCorrect = atts.reduce((s, a) => s + Number(a.correct_count || 0), 0);

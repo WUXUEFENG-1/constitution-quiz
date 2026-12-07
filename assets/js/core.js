@@ -220,11 +220,43 @@
       const map = {};
       if (!sb) return map;
       const list = [...new Set((ids || []).filter(Boolean))];
-      let q = sb.from("profiles").select("id,full_name,student_no,department,class_name,role,status");
-      if (list.length) q = q.in("id", list);
-      const { data } = await q;
-      (data || []).forEach((p) => { map[p.id] = p; });
+      for (let i = 0; i < list.length; i += 200) {
+        const chunk = list.slice(i, i + 200);
+        const { data } = await sb
+          .from("profiles")
+          .select("id,full_name,student_no,department,class_name,role,status")
+          .in("id", chunk);
+        (data || []).forEach((p) => { map[p.id] = p; });
+      }
       return map;
+    },
+    /* 分页拉取全表，绕过 PostgREST 默认 1000 行上限；order 形如 { column, opts } */
+    async allRows(table, cols, opts) {
+      if (!sb) return [];
+      opts = opts || {};
+      const page = 1000;
+      const out = [];
+      let from = 0;
+      for (let guard = 0; guard < 100; guard++) {
+        let q = sb.from(table).select(cols).range(from, from + page - 1);
+        if (opts.filter) q = opts.filter(q);
+        if (opts.order) q = q.order(opts.order.column, opts.order.opts || {});
+        const { data, error } = await q;
+        if (error) throw error;
+        const rows = data || [];
+        out.push(...rows);
+        if (rows.length < page) break;
+        from += page;
+      }
+      return out;
+    },
+    /* 精确计数（不回拉行）；matcher 为可选的查询条件函数 */
+    async exactCount(table, matcher) {
+      if (!sb) return null;
+      let q = sb.from(table).select("id", { count: "exact", head: true });
+      if (matcher) q = matcher(q);
+      const { count } = await q;
+      return typeof count === "number" ? count : null;
     },
     /* 答题草稿云端暂存（不判分、不改状态），供换设备 / 清后续答 */
     async saveProgress(answers) {

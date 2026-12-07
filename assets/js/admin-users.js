@@ -5,9 +5,12 @@
   Admin.register("users", { load });
 
   async function load() {
-    const { data, count } = await API.sb.from("profiles").select("*", { count: "exact" }).order("created_at", { ascending: false });
-    all = data || [];
-    document.getElementById("userCount").textContent = `共 ${count ?? all.length} 个账号`;
+    const [rows, countRes] = await Promise.all([
+      API.allRows("profiles", "*", { order: { column: "created_at", opts: { ascending: false } } }),
+      API.sb.from("profiles").select("id", { count: "exact", head: true })
+    ]);
+    all = rows || [];
+    document.getElementById("userCount").textContent = `共 ${countRes.count ?? all.length} 个账号`;
     bindFilters();
     populateDimensionOptions();
     render();

@@ -9,9 +9,9 @@
     document.getElementById("monRefresh").onclick = loadMonitor;
     clearInterval(monitorTimer);
     monitorTimer = setInterval(() => { if (!document.getElementById("panel-monitor").hidden) loadMonitor(); }, 20000);
-    const [{ data: atts }, { data: cheats }] = await Promise.all([
-      API.sb.from("attempts").select("*").order("started_at", { ascending: false }),
-      API.sb.from("cheat_events").select("user_id,kind,count")
+    const [atts, cheats] = await Promise.all([
+      API.allRows("attempts", "*", { order: { column: "started_at", opts: { ascending: false } } }),
+      API.allRows("cheat_events", "user_id,kind,count")
     ]);
     // 过滤孤儿答卷（赛事编号为空）与工作人员账号，只统计参赛选手
     const allAtts = atts || [];
@@ -70,10 +70,7 @@
       document.getElementById("cheatBatchDelete").onclick = batchDelete;
       document.getElementById("cheatExport").onclick = exportCSV;
     }
-    const { data } = await API.sb.from("cheat_events")
-      .select("*")
-      .order("created_at", { ascending: false }).limit(500);
-    const all = data || [];
+    const all = await API.allRows("cheat_events", "*", { order: { column: "created_at", opts: { ascending: false } } });
     const pMap = await API.profileMap(all.map((c) => c.user_id));
     all.forEach((c) => { c.profiles = pMap[c.user_id] || {}; });
     // 工作人员账号不计入；本页只留存切屏记录

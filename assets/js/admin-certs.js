@@ -6,10 +6,7 @@
 
   async function load() {
     await loadTemplate();
-    const { data } = await API.sb.from("certificates")
-      .select("*")
-      .order("issued_at", { ascending: false });
-    certs = data || [];
+    certs = await API.allRows("certificates", "*", { order: { column: "issued_at", opts: { ascending: false } } });
     const pMap = await API.profileMap(certs.map((c) => c.user_id));
     certs.forEach((c) => { c.profiles = pMap[c.user_id] || {}; });
     document.getElementById("certSaveTpl").onclick = saveTemplate;
@@ -101,10 +98,10 @@
   }
 
   async function batchIssue() {
-    const { data: attempts } = await API.sb.from("attempts")
-      .select("id,user_id,competition_id,score,total_score")
-      .eq("status", "submitted")
-      .order("score", { ascending: false, nullsFirst: false });
+    const attempts = await API.allRows("attempts", "id,user_id,competition_id,score,total_score", {
+      filter: (q) => q.eq("status", "submitted"),
+      order: { column: "score", opts: { ascending: false, nullsFirst: false } }
+    });
     const rows = attempts || [];
     if (!rows.length) return API.toast("暂无可签发证书的已交卷成绩", "error");
     if (!await API.confirm(`将为 ${rows.length} 名已交卷选手批量签发证书，是否继续？`)) return;
