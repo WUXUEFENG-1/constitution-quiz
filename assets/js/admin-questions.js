@@ -1,6 +1,7 @@
 /* 题库管理：CRUD、分类、Excel/CSV 直读、Word/PDF 经 DeepSeek 解析入库 */
 (function () {
   let questions = [], categories = [], pendingImport = [], selected = new Set();
+  let activeCat = ""; // "" 全部；"__none__" 未分类；其余为分类 id
 
   Admin.register("questions", { load });
 
@@ -17,15 +18,46 @@
   async function loadCategories() {
     const { data } = await API.sb.from("question_categories").select("*").order("sort_no");
     categories = data || [];
-    const sel = document.getElementById("qCategory");
-    const cur = sel.value;
-    sel.innerHTML = '<option value="">全部分类</option>' +
-      categories.map((c) => `<option value="${c.id}">${API.escapeHtml(c.name)}</option>`).join("");
-    sel.value = cur;
+    renderFolders();
+  }
+
+  function countBy(catId) {
+    if (catId === "__none__") return questions.filter((q) => !q.category_id).length;
+    return questions.filter((q) => String(q.category_id) === String(catId)).length;
+  }
+
+  function renderFolders() {
+    const rail = document.getElementById("qFolderRail");
+    const chips = [];
+    const chip = (key, label, count) => `
+      <button class="btn sm ${activeCat === key ? "" : "ghost"}" data-cat="${key}" style="gap:6px">
+        ${API.escapeHtml(label)} <b>${count}</b>
+      </button>`;
+    chips.push(chip("", "全部题目", questions.length));
+    chips.push(chip("__none__", "未分类", countBy("__none__")));
+    categories.forEach((c) => {
+      chips.push(`<span style="display:inline-flex;align-items:center;gap:4px">
+        <button class="btn sm ${activeCat === c.id ? "" : "ghost"}" data-cat="${c.id}" style="gap:6px">${API.escapeHtml(c.name)} <b>${countBy(c.id)}</b></button>
+        <button class="link-btn" data-fact="rename" data-id="${c.id}">重命名</button>
+        <button class="link-btn danger" data-fact="del" data-id="${c.id}">删除</button>
+      </span>`);
+    });
+    chips.push(`<button class="btn soft sm" id="qNewFolder">＋ 新建文件夹</button>`);
+    rail.innerHTML = chips.join("");
+    rail.querySelectorAll("[data-cat]").forEach((b) => b.onclick = () => {
+      activeCat = b.dataset.cat;
+      render(); renderFolders();
+    });
+    rail.querySelectorAll("[data-fact]").forEach((b) => b.onclick = (e) => {
+      e.stopPropagation();
+      if (b.dataset.fact === "rename") renameFolder(b.dataset.id);
+      else deleteFolder(b.dataset.id);
+    });
+    document.getElementById("qNewFolder").onclick = newFolder;
   }
 
   function bind() {
-    ["qSearch", "qType", "qCategory"].forEach((id) => {
+    ["qSearch", "qType"].forEach((id) => {
       const el = document.getElementById(id);
       el.oninput = render; el.onchange = render;
     });
@@ -34,6 +66,7 @@
     document.getElementById("qTemplateBtn").onclick = downloadTemplate;
     document.getElementById("qFile").onchange = onImportFile;
     document.getElementById("qBulkDel").onclick = bulkDelete;
+    document.getElementById("qMoveBtn").onclick = moveSelected;
     document.getElementById("qCheckAll").onchange = (e) => {
       filtered().forEach((q) => e.target.checked ? selected.add(q.id) : selected.delete(q.id));
       render();
@@ -43,10 +76,10 @@
   function filtered() {
     const kw = document.getElementById("qSearch").value.trim().toLowerCase();
     const type = document.getElementById("qType").value;
-    const cat = document.getElementById("qCategory").value;
     return questions.filter((q) => {
       if (type && q.qtype !== type) return false;
-      if (cat && String(q.category_id) !== cat) return false;
+      if (activeCat === "__none__" && q.category_id) return false;
+      if (activeCat && activeCat !== "__none__" && String(q.category_id) !== activeCat) return false;
       if (kw && !q.content.toLowerCase().includes(kw)) return false;
       return true;
     });
@@ -88,6 +121,65 @@
     if (error) return API.toast("批量删除失败：" + error.message, "error");
     API.toast(`已删除 ${selected.size} 题`, "success");
     selected.clear(); load();
+  }
+
+  function folderModal(title, initName, onOk) {
+    const body = `<div class="field"><label>文件夹名称</label><input id="fFolderName" value="${API.escapeHtml(initName || "")}" placeholder="如：第二届学宪法竞赛"></div>`;
+    Admin.openModal(title, body, [
+      Admin.btn("取消", "ghost", Admin.closeModal),
+      Admin.btn("保存", "", async () => {
+        const name = document.getElementById("fFolderName").value.trim();
+        if (!name) return API.toast("名称不能为空", "error");
+        await onOk(name);
+      })
+    ]);
+  }
+
+  async function newFolder() {
+    folderModal("新建文件夹", "", async (name) => {
+      const { error } = await API.sb.from("question_categories").insert({ name });
+      if (error) return API.toast("新建失败：" + error.message, "error");
+      API.toast("文件夹已创建", "success");
+      Admin.closeModal(); load();
+    });
+  }
+
+  async function renameFolder(id) {
+    const c = categories.find((x) => x.id === id);
+    if (!c) return;
+    folderModal("重命名文件夹", c.name, async (name) => {
+      const { error } = await API.sb.from("question_categories").update({ name }).eq("id", id);
+      if (error) return API.toast("重命名失败：" + error.message, "error");
+      API.toast("已重命名", "success");
+      Admin.closeModal(); load();
+    });
+  }
+
+  async function deleteFolder(id) {
+    const c = categories.find((x) => x.id === id);
+    if (!c) return;
+    const n = countBy(id);
+    if (!await API.confirm(`确认删除文件夹「${c.name}」？文件夹内 ${n} 道题目会保留并转为未分类，不会被删除。`)) return;
+    const { error } = await API.sb.from("question_categories").delete().eq("id", id);
+    if (error) return API.toast("删除失败：" + error.message, "error");
+    API.toast("文件夹已删除", "success"); load();
+  }
+
+  async function moveSelected() {
+    if (!selected.size) return API.toast("请先勾选要移动的题目", "error");
+    const opts = `<option value="">未分类</option>` +
+      categories.map((c) => `<option value="${c.id}">${API.escapeHtml(c.name)}</option>`).join("");
+    const body = `<div class="field"><label>移动到文件夹</label><select id="fMoveTarget">${opts}</select></div>`;
+    Admin.openModal(`移动 ${selected.size} 道题目`, body, [
+      Admin.btn("取消", "ghost", Admin.closeModal),
+      Admin.btn("移动", "", async () => {
+        const target = document.getElementById("fMoveTarget").value || null;
+        const { error } = await API.sb.from("questions").update({ category_id: target }).in("id", [...selected]);
+        if (error) return API.toast("移动失败：" + error.message, "error");
+        API.toast(`已移动 ${selected.size} 道题目`, "success");
+        selected.clear(); Admin.closeModal(); load();
+      })
+    ]);
   }
 
   function find(id) { return questions.find((q) => q.id === id); }

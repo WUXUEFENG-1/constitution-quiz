@@ -101,16 +101,17 @@
       <div class="toolbar">
         <input type="text" id="qSearch" class="grow" placeholder="按题干关键词搜索">
         <select id="qType"><option value="">全部题型</option><option value="single">单选题</option><option value="multiple">多选题</option><option value="judge">判断题</option><option value="fill">填空题</option></select>
-        <select id="qCategory"><option value="">全部分类</option></select>
         <button class="btn sm" id="qAddBtn">新增题目</button>
         <button class="btn soft sm" id="qImportBtn">批量导入（Excel / CSV / Word / PDF）</button>
         <button class="btn ghost sm" id="qTemplateBtn">下载模板</button>
+        <button class="btn soft sm" id="qMoveBtn">移动到文件夹</button>
         <button class="btn danger sm" id="qBulkDel">删除所选</button>
         <input type="file" id="qFile" accept=".xlsx,.xls,.csv,.docx,.pdf" hidden>
       </div>
       <div class="notice" style="margin-bottom:14px">
         支持 Excel / CSV 直接解析；Word（.docx）、PDF 上传后调用 DeepSeek 自动识别题型、题干、选项、答案与解析，确认后入库。勾选题目后可多选删除。
       </div>
+      <div id="qFolderRail" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>
       <div class="table-wrap">
         <table class="data" id="questionsTable">
           <thead><tr><th><input type="checkbox" id="qCheckAll" class="q-check"></th><th>#</th><th>题型</th><th>分类</th><th>题干</th><th>正确答案</th><th>分值</th><th>状态</th><th>操作</th></tr></thead>
