@@ -298,22 +298,24 @@
   function bindCheat() {
     const sec = API.getSetting("security", {});
     const maxSwitch = Number(compSwitchLimit || sec.max_switch || 3);
-    const SWITCH_KINDS = new Set(["switch", "blur", "fullscreen", "resize"]);
+    // 触屏设备上输入法弹出、窗口重排容易误触发 resize/blur，不计入切屏次数，仅留痕
+    const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer:coarse)").matches;
+    const countsAsSwitch = (kind) => {
+      if (kind === "switch") return true;
+      if (kind === "blur") return !coarse;
+      return false; // resize / fullscreen / copy 等只记录，不占用切屏次数
+    };
 
     const report = (kind, detail) => {
       if (submitting) return;
       const now = Date.now();
-      if (now - lastCheatAt < 1500) return; // 一次离开动作常并发触发多个事件，合并去抖
+      if (now - lastCheatAt < 2000) return; // 一次离开动作常并发触发多个事件，合并去抖
       lastCheatAt = now;
 
-      if (!SWITCH_KINDS.has(kind)) {
-        // 复制等异常行为单独记录，不占用切屏次数
-        API.recordCheat(kind, detail);
-        return;
-      }
+      API.recordCheat(kind, `${detail}（第 ${switchCount + 1} 次）`);
+      if (!countsAsSwitch(kind)) return;
 
       switchCount++;
-      API.recordCheat(kind, `${detail}（第 ${switchCount} 次）`);
 
       if (switchCount > maxSwitch) {
         API.toast("切屏次数已超限，系统强制收卷", "error", 3000);

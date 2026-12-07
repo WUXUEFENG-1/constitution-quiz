@@ -24,7 +24,13 @@
 
   async function init() {
     let ctx;
-    try { ctx = await API.guard("staff"); } catch (e) { return; }
+    try { ctx = await API.guard("staff"); }
+    catch (e) {
+      const loading = document.getElementById("adminLoading");
+      if (loading) loading.textContent = "身份校验失败，正在返回登录页…";
+      setTimeout(() => location.replace("index.html?redirect=admin.html"), 1200);
+      return;
+    }
     Admin.profile = ctx.profile;
     document.body.classList.remove("admin-loading");
     document.getElementById("userChip").textContent =

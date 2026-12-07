@@ -6,6 +6,11 @@
 
   async function init() {
     API.applyBrand();
+    const canvas = document.getElementById("captchaCanvas");
+    const refresh = () => { try { API.newCaptcha(canvas); } catch (e) {} };
+    refresh();
+    canvas.onclick = refresh;
+
     await API.loadSettings();
     const sec = API.getSetting("security", {});
     captchaOn = sec.captcha !== false;
@@ -14,11 +19,6 @@
     if (new URLSearchParams(location.search).get("kicked") === "1") {
       API.toast("账号已在其他设备登录，本端已退出", "error", 4000);
     }
-
-    const canvas = document.getElementById("captchaCanvas");
-    const refresh = () => API.newCaptcha(canvas);
-    refresh();
-    canvas.onclick = refresh;
 
     const session = await API.getSession();
     if (session) {

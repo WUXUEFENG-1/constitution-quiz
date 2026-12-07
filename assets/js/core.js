@@ -110,7 +110,13 @@
         location.replace("index.html?redirect=" + encodeURIComponent(location.pathname.split("/").pop() || "home.html"));
         throw new Error("no-session");
       }
-      const profile = await API.getProfile();
+      let profile;
+      try {
+        profile = await API.getProfile();
+      } catch (e) {
+        location.replace("index.html?redirect=" + encodeURIComponent(location.pathname.split("/").pop() || "home.html"));
+        throw e;
+      }
       if (profile.status === "banned") {
         await API.signOut(true);
         throw new Error("banned");
