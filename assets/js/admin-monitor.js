@@ -8,7 +8,7 @@
   async function loadMonitor() {
     document.getElementById("monRefresh").onclick = loadMonitor;
     clearInterval(monitorTimer);
-    monitorTimer = setInterval(() => { if (!document.getElementById("panel-monitor").hidden) loadMonitor(); }, 20000);
+    monitorTimer = setInterval(() => { if (!document.getElementById("panel-monitor").hidden) loadMonitor(); }, 60000);
     const [atts, cheats] = await Promise.all([
       API.allRows("attempts", "*", { order: { column: "started_at", opts: { ascending: false } } }),
       API.allRows("cheat_events", "user_id,kind,count")

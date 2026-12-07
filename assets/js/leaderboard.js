@@ -9,7 +9,7 @@
     document.getElementById("userChip").textContent = (await API.getProfile()).full_name || "选手";
     document.getElementById("logoutBtn").onclick = () => API.signOut();
     await load();
-    setInterval(load, 30000);
+    setInterval(load, 60000);
   }
 
   async function load() {

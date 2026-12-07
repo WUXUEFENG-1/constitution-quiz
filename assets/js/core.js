@@ -131,7 +131,7 @@
         }
         if (!localToken) API.setSessionToken(serverToken);
       }
-      API.startSessionGuard(15000);
+      API.startSessionGuard(60000);
       if (role === "admin" && !API.isAdminRole(profile.role)) {
         location.replace(API.isStaff(profile.role) ? "admin.html" : "home.html");
         throw new Error("not-admin");
@@ -195,7 +195,7 @@
     },
     startSessionGuard(intervalMs) {
       if (API._heartbeat) return;
-      API._heartbeat = setInterval(() => { API._verifySession(); }, intervalMs || 15000);
+      API._heartbeat = setInterval(() => { API._verifySession(); }, intervalMs || 60000);
     },
     async kickOut() {
       try { API.clearSessionToken(); if (sb) await sb.auth.signOut(); } catch (e) {}
