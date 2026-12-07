@@ -1,6 +1,6 @@
 /* 选手中心 */
 (function () {
-  let ctx = { profile: null, settings: null, registration: null, attempt: null };
+  let ctx = { profile: null, settings: null, registration: null, attempt: null, competition: null };
 
   init();
 
@@ -13,7 +13,7 @@
         `欢迎你，${profile.full_name || "同学"}。请先完成报名，再按开放时间进入答题。`;
 
       renderProfile();
-      await Promise.all([loadRegistration(), loadSettings()]);
+      await Promise.all([loadRegistration(), loadSettings(), loadCompetition()]);
       await loadAttempt();
       renderExamEntry();
     } catch (e) {
@@ -66,11 +66,16 @@
         welcome.textContent = `欢迎你，${ctx.profile.full_name || "同学"}。请按开放时间进入答题。`;
       }
     } else {
+      const win = API.regWindow(ctx.competition);
       statusEl.innerHTML = '<span class="badge amber">未报名</span>';
-      actionEl.innerHTML =
-        `<div class="notice warn" style="margin-bottom:12px">你还没有完成报名。报名后成绩才纳入评奖统计。</div>
-         <button class="btn" id="regBtn">立即报名参赛</button>`;
-      document.getElementById("regBtn").onclick = doRegister;
+      if (win.open) {
+        actionEl.innerHTML =
+          `<div class="notice warn" style="margin-bottom:12px">你还没有完成报名。报名后成绩才纳入评奖统计。</div>
+           <button class="btn" id="regBtn">立即报名参赛</button>`;
+        document.getElementById("regBtn").onclick = doRegister;
+      } else {
+        actionEl.innerHTML = `<div class="notice warn">${API.escapeHtml(win.reason)}</div>`;
+      }
     }
   }
 
@@ -80,6 +85,13 @@
     btn.textContent = "提交中…";
     try {
       const user = await API.currentUser();
+      const win = API.regWindow(ctx.competition);
+      if (!win.open) {
+        API.toast(win.reason, "error");
+        btn.disabled = false;
+        btn.textContent = "立即报名参赛";
+        return;
+      }
       const p = ctx.profile;
       const { error } = await API.sb.from("registrations").insert({
         user_id: user.id,
@@ -108,6 +120,13 @@
       .maybeSingle();
     if (error) throw error;
     ctx.settings = data || {};
+  }
+
+  async function loadCompetition() {
+    const { data } = await API.sb
+      .from("competitions")
+      .select("*").order("created_at", { ascending: false });
+    ctx.competition = API.activeCompetition(data || []);
   }
 
   async function loadAttempt() {

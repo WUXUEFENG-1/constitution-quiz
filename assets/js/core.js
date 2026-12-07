@@ -454,6 +454,22 @@
       return d;
     },
 
+    activeCompetition(list) {
+      const arr = Array.isArray(list) ? list : [];
+      return arr.find((c) => c.status === "open") || arr[0] || null;
+    },
+
+    /* 报名时间窗：未配置起止时间视为开放；返回 open 与提示原因 */
+    regWindow(comp) {
+      if (!comp) return { open: true, reason: "" };
+      const now = Date.now();
+      const start = comp.reg_start_at ? new Date(comp.reg_start_at).getTime() : null;
+      const end = comp.reg_end_at ? new Date(comp.reg_end_at).getTime() : null;
+      if (start && now < start) return { open: false, reason: `报名尚未开始（${API.fmtTime(comp.reg_start_at)} 开放）` };
+      if (end && now > end) return { open: false, reason: "报名已结束" };
+      return { open: true, reason: "" };
+    },
+
     pad(n) { return String(n).padStart(2, "0"); },
 
     fmtTime(iso) {

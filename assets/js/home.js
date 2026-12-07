@@ -102,10 +102,15 @@
   function renderReg() {
     const status = document.getElementById("regStatus");
     const action = document.getElementById("regAction");
+    const comp = API.activeCompetition(competitions);
+    const win = API.regWindow(comp);
     if (registration) {
       status.innerHTML = '<span class="badge green">已报名</span>';
       action.innerHTML = `<div class="notice ok" style="margin:0;flex:1">报名成功，时间：${API.fmtTime(registration.created_at)}。请留意开放时间按时参赛。</div><button class="btn ghost" id="cancelRegBtn">取消报名</button>`;
       document.getElementById("cancelRegBtn").onclick = doCancel;
+    } else if (!win.open) {
+      status.innerHTML = '<span class="badge amber">未报名</span>';
+      action.innerHTML = `<div class="notice warn" style="margin:0;flex:1">${API.escapeHtml(win.reason)}</div>`;
     } else {
       status.innerHTML = '<span class="badge amber">未报名</span>';
       action.innerHTML = `<button class="btn" id="regBtn">立即报名参赛</button>`;
@@ -129,6 +134,9 @@
     if (btn) { btn.disabled = true; btn.textContent = "提交中…"; }
     try {
       const user = await API.currentUser();
+      const comp = API.activeCompetition(competitions);
+      const win = API.regWindow(comp);
+      if (!win.open) { API.toast(win.reason, "error"); if (btn) { btn.disabled = false; btn.textContent = "立即报名参赛"; } return; }
       const { error } = await API.sb.from("registrations").insert({
         user_id: user.id, full_name: profile.full_name || "", student_no: profile.student_no || "",
         department: profile.department || "", class_name: profile.class_name || "", phone: profile.phone || ""
@@ -183,6 +191,7 @@
           </div>
         </div>
         <div class="comp-meta">
+          <span>报名：<b>${c.reg_start_at ? API.fmtTime(c.reg_start_at) : "不限"} ~ ${c.reg_end_at ? API.fmtTime(c.reg_end_at) : "不限"}</b></span>
           <span>开放：<b>${c.start_at ? API.fmtTime(c.start_at) : "待定"}</b></span>
           <span>截止：<b>${c.end_at ? API.fmtTime(c.end_at) : "待定"}</b></span>
           <span>时长：<b>${c.duration_minutes ? c.duration_minutes + " 分钟" : "待定"}</b></span>
@@ -190,7 +199,9 @@
         </div>
         ${c.rules ? `<details class="comp-rules"><summary>竞赛规则</summary><div class="cr-body">${API.renderRules(c.rules)}</div></details>` : ""}
         <div class="btn-row" style="margin-top:12px">
-          ${!registration ? `<button class="btn soft sm" data-join="${c.id}">报名参赛</button>` : ""}
+          ${!registration ? (API.regWindow(c).open
+            ? `<button class="btn soft sm" data-join="${c.id}">报名参赛</button>`
+            : `<button class="btn ghost sm" disabled>${API.escapeHtml(API.regWindow(c).reason)}</button>`) : ""}
           ${c.status === "open"
             ? `<a class="btn sm" href="exam.html">进入答题</a>`
             : `<button class="btn ghost sm" disabled>尚未开放</button>`}

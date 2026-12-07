@@ -32,8 +32,8 @@
           </div>
         </div>
         <div class="kv">
-          <span>开始：${API.fmtTime(c.start_at)}</span>
-          <span>结束：${API.fmtTime(c.end_at)}</span>
+          <span>报名：${c.reg_start_at ? API.fmtTime(c.reg_start_at) : "不限"} ~ ${c.reg_end_at ? API.fmtTime(c.reg_end_at) : "不限"}</span>
+          <span>答题：${API.fmtTime(c.start_at)} ~ ${API.fmtTime(c.end_at)}</span>
           <span>时长：${c.duration_minutes} 分钟</span>
           <span>题量：${c.question_count} 题</span>
           <span>组卷：${c.paper_type === "fixed" ? "固定组卷" : "随机抽题"}</span>
@@ -85,13 +85,17 @@
   }
 
   function openEdit(c) {
-    const f = c || { title: "", subtitle: "", rules: "", start_at: "", end_at: "", duration_minutes: 30, question_count: 40, shuffle: true, paper_type: "random", appeal_enabled: true, switch_limit: 3, note: "" };
+    const f = c || { title: "", subtitle: "", rules: "", start_at: "", end_at: "", reg_start_at: "", reg_end_at: "", duration_minutes: 30, question_count: 40, shuffle: true, paper_type: "random", appeal_enabled: true, switch_limit: 3, note: "" };
     const body = `
       <div class="field"><label>赛事标题 <span class="req">*</span></label><input id="fTitle" value="${API.escapeHtml(f.title)}"></div>
       <div class="field"><label>副标题</label><input id="fSub" value="${API.escapeHtml(f.subtitle)}"></div>
       <div class="grid-2">
-        <div class="field"><label>开始时间</label><input type="datetime-local" id="fStart" value="${API.toLocalInput(f.start_at)}"></div>
-        <div class="field"><label>结束时间</label><input type="datetime-local" id="fEnd" value="${API.toLocalInput(f.end_at)}"></div>
+        <div class="field"><label>报名开始时间</label><input type="datetime-local" id="fRegStart" value="${API.toLocalInput(f.reg_start_at)}"></div>
+        <div class="field"><label>报名结束时间</label><input type="datetime-local" id="fRegEnd" value="${API.toLocalInput(f.reg_end_at)}"></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>答题开始时间</label><input type="datetime-local" id="fStart" value="${API.toLocalInput(f.start_at)}"></div>
+        <div class="field"><label>答题结束时间</label><input type="datetime-local" id="fEnd" value="${API.toLocalInput(f.end_at)}"></div>
       </div>
       <div class="grid-2">
         <div class="field"><label>答题时长（分钟）</label><input type="number" id="fDur" min="1" value="${f.duration_minutes}"></div>
@@ -122,6 +126,8 @@
       subtitle: document.getElementById("fSub").value.trim(),
       start_at: API.localToISO(document.getElementById("fStart").value),
       end_at: API.localToISO(document.getElementById("fEnd").value),
+      reg_start_at: API.localToISO(document.getElementById("fRegStart").value),
+      reg_end_at: API.localToISO(document.getElementById("fRegEnd").value),
       duration_minutes: Number(document.getElementById("fDur").value) || 30,
       question_count: Number(document.getElementById("fCount").value) || 40,
       shuffle: document.getElementById("fShuffle").checked,
