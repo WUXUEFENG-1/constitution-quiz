@@ -3,13 +3,15 @@
   Admin.register("overview", { load });
 
   async function load() {
-    const [profRes, attRes, qRes] = await Promise.all([
+    const [profRes, profCountRes, attRes, qRes] = await Promise.all([
       API.sb.from("profiles").select("full_name,student_no,department,class_name,role,status"),
+      API.sb.from("profiles").select("id", { count: "exact", head: true }),
       API.sb.from("attempts").select("score,total_score,correct_count,question_count,status,detail,user_id"),
       API.sb.from("questions").select("id,qtype,content,is_active")
     ]);
-    // 与“选手管理”同一数据源（profiles）：仅统计正常状态的选手账号，不含管理员/员工角色与封禁账号
-    const regs = (profRes.data || []).filter((p) => p.role === "contestant" && p.status !== "banned");
+    // 与“选手管理”同一口径：统计全部账号（含后台人员），不再按角色/状态过滤
+    const regs = profRes.data || [];
+    const totalCount = profCountRes.count ?? regs.length;
     const atts = (attRes.data || []).filter((a) => a.status === "submitted");
     const qs = qRes.data || [];
 
@@ -21,7 +23,7 @@
     const totalQ = atts.reduce((s, a) => s + Number(a.question_count || 0), 0);
     const accuracy = totalQ ? Math.round((totalCorrect / totalQ) * 100) : 0;
     const cards = [
-      { label: "参赛总人数", value: regs.length, sub: "选手账号" },
+      { label: "参赛总人数", value: totalCount, sub: "全部账号" },
       { label: "在线人数", value: online, sub: "正在答题" },
       { label: "平均分", value: avg, sub: atts.length ? "分" : "暂无成绩" },
       { label: "答题正确率", value: accuracy + "%", sub: `已交卷 ${submittedCount} 份` }
@@ -40,7 +42,7 @@
     renderBars("classBars", classMap);
 
     // 状态分布
-    const stateMap = { "已交卷": submittedCount, "答题中": online, "未参赛": Math.max(0, regs.length - submittedCount) };
+    const stateMap = { "已交卷": submittedCount, "答题中": online, "未参赛": Math.max(0, totalCount - submittedCount) };
     renderBars("stateBars", stateMap);
 
     // 各题正确率

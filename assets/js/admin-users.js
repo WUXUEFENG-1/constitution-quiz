@@ -5,9 +5,9 @@
   Admin.register("users", { load });
 
   async function load() {
-    const { data } = await API.sb.from("profiles").select("*").order("created_at", { ascending: false });
+    const { data, count } = await API.sb.from("profiles").select("*", { count: "exact" }).order("created_at", { ascending: false });
     all = data || [];
-    document.getElementById("userCount").textContent = `共 ${all.length} 个账号`;
+    document.getElementById("userCount").textContent = `共 ${count ?? all.length} 个账号`;
     bindFilters();
     populateDimensionOptions();
     render();
