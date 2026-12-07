@@ -44,8 +44,9 @@
     const closeForgot = () => { forgot.hidden = true; };
     document.getElementById("forgotBtn").onclick = openForgot;
     document.getElementById("forgotClose").onclick = closeForgot;
-    document.getElementById("forgotOk").onclick = closeForgot;
+    document.getElementById("forgotCancel").onclick = closeForgot;
     forgot.onclick = (e) => { if (e.target.id === "forgotModal") closeForgot(); };
+    document.getElementById("forgotForm").onsubmit = onForgotReset;
 
     initPromo();
   }
@@ -113,6 +114,43 @@
       API.toast("登录失败：" + friendly, "error", 3600);
       API.newCaptcha(document.getElementById("captchaCanvas"));
       document.getElementById("captcha").value = "";
+    }
+  }
+
+  async function onForgotReset(e) {
+    e.preventDefault();
+    const studentNo = document.getElementById("rfStudentNo").value.trim();
+    const fullName = document.getElementById("rfName").value.trim();
+    const className = document.getElementById("rfClass").value.trim();
+    const phone = document.getElementById("rfPhone").value.trim();
+    const pwd = document.getElementById("rfPwd").value;
+    const pwd2 = document.getElementById("rfPwd2").value;
+    const btn = document.getElementById("forgotOk");
+
+    if (!studentNo || !fullName || !className || !phone) return API.toast("请完整填写核验信息", "error");
+    if (!/^1[3-9]\d{9}$/.test(phone)) return API.toast("手机号格式不正确", "error");
+    if (pwd.length < 6) return API.toast("新密码至少 6 位", "error");
+    if (pwd !== pwd2) return API.toast("两次输入的新密码不一致", "error");
+
+    btn.disabled = true;
+    btn.textContent = "提交中…";
+    try {
+      const { error } = await API.sb.rpc("self_reset_password", {
+        p_student_no: studentNo,
+        p_full_name: fullName,
+        p_class_name: className,
+        p_phone: phone,
+        p_new_password: pwd
+      });
+      if (error) throw error;
+      API.toast("密码已重置，请用新密码登录", "success");
+      document.getElementById("forgotForm").reset();
+      document.getElementById("forgotModal").hidden = true;
+    } catch (err) {
+      API.toast("重置失败：" + (err.message || err), "error", 3600);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "提交重置";
     }
   }
 })();

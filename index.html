@@ -115,10 +115,25 @@
 <div class="modal-mask" id="forgotModal" hidden>
   <div class="modal">
     <div class="modal-head"><h3>找回密码</h3><button class="close" id="forgotClose">×</button></div>
-    <div class="modal-body">
-      <p style="color:var(--ink-2)">本系统暂不支持在线邮箱自助重置密码。如忘记密码，请联系竞赛组委会管理员核实身份后重置；重置完成后即可使用新密码登录。</p>
-    </div>
-    <div class="modal-foot"><button class="btn" id="forgotOk">我知道了</button></div>
+    <form id="forgotForm">
+      <div class="modal-body">
+        <p style="color:var(--ink-2);margin-bottom:12px">请填写注册时的信息进行核验，核验通过后即可设置新密码。</p>
+        <div class="field"><label>学号 <span class="req">*</span></label><input type="text" id="rfStudentNo" autocomplete="off"></div>
+        <div class="grid-2">
+          <div class="field"><label>姓名 <span class="req">*</span></label><input type="text" id="rfName"></div>
+          <div class="field"><label>班级 <span class="req">*</span></label><input type="text" id="rfClass"></div>
+        </div>
+        <div class="field"><label>手机号 <span class="req">*</span></label><input type="tel" id="rfPhone"></div>
+        <div class="grid-2">
+          <div class="field"><label>新密码 <span class="req">*</span></label><input type="password" id="rfPwd" autocomplete="new-password"></div>
+          <div class="field"><label>确认新密码 <span class="req">*</span></label><input type="password" id="rfPwd2" autocomplete="new-password"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" id="forgotCancel">取消</button>
+        <button type="submit" class="btn" id="forgotOk">提交重置</button>
+      </div>
+    </form>
   </div>
 </div>
 
